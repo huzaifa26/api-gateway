@@ -1,0 +1,69 @@
+generator client {
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}
+
+model ApiKey {
+  id                 String     @id @default(uuid())
+  name               String
+  keyHash            String     @unique
+  keyPrefix          String
+  tenantId           String     @default("default")
+  monthlyBudgetUsd   Float      @default(10)
+  monthlySpendUsd    Float      @default(0)
+  rateLimitPerMinute Int        @default(60)
+  createdAt          DateTime   @default(now())
+  usageLogs          UsageLog[]
+  guardAudits        GuardAuditLog[]
+
+  @@index([tenantId])
+}
+
+model UsageLog {
+  id               String   @id @default(uuid())
+  apiKeyId         String
+  apiKey           ApiKey   @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+  provider         String
+  model            String?
+  promptTokens     Int      @default(0)
+  completionTokens Int      @default(0)
+  totalTokens      Int      @default(0)
+  latencyMs        Int
+  cached           Boolean  @default(false)
+  estimatedCostUsd Float    @default(0)
+  createdAt        DateTime @default(now())
+
+  @@index([apiKeyId, createdAt])
+  @@index([createdAt])
+}
+
+model PromptCache {
+  id           String                      @id @default(uuid())
+  promptText   String
+  responseText String
+  provider     String
+  embedding    Unsupported("vector(384)")?
+  hitCount     Int                         @default(0)
+  createdAt    DateTime                    @default(now())
+  accessedAt   DateTime                    @default(now())
+
+  @@index([accessedAt])
+}
+
+model GuardAuditLog {
+  id            String   @id @default(uuid())
+  apiKeyId      String?
+  apiKey        ApiKey?  @relation(fields: [apiKeyId], references: [id], onDelete: SetNull)
+  detectionType String
+  action        String
+  metadata      Json?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+}

@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ai-gateway-config
+data:
+  PORT: '3000'
+  NODE_ENV: production
+  OLLAMA_BASE_URL: http://host.minikube.internal:11434
+  OLLAMA_MODEL: llama3
+  GROQ_MODEL: llama-3.1-8b-instant
+  CACHE_SIMILARITY_THRESHOLD: '0.92'
+  COMPLEX_TOKEN_THRESHOLD: '500'
+  OTEL_ENABLED: 'false'
