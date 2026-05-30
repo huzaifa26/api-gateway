@@ -16,8 +16,16 @@ jest.mock('../src/db/redis', () => {
   };
 });
 
+jest.mock('../src/services/cache', () => {
+  const actual = jest.requireActual('../src/services/cache');
+  return {
+    ...actual,
+    findSimilar: jest.fn(),
+    store: jest.fn().mockResolvedValue(undefined),
+  };
+});
+
 jest.mock('../src/services/fallback');
-jest.mock('../src/services/cache');
 jest.mock('../src/services/guard');
 jest.mock('../src/services/rateLimiter');
 jest.mock('../src/services/usage');
@@ -73,12 +81,15 @@ describe('POST /v1/chat/completions', () => {
   });
 
   it('forwards valid requests via fallback', async () => {
-    chatWithFallback.mockImplementation((_body, res) => {
+    chatWithFallback.mockImplementation(async (_body, res) => {
       res.status(200).json({
         choices: [{ message: { role: 'assistant', content: 'hi' } }],
       });
       return {
         provider: 'groq',
+        data: {
+          choices: [{ message: { role: 'assistant', content: 'hi' } }],
+        },
         usage: { promptTokens: 1, completionTokens: 1, totalTokens: 2 },
       };
     });
@@ -90,7 +101,9 @@ describe('POST /v1/chat/completions', () => {
 
     expect(res.status).toBe(200);
     expect(chatWithFallback).toHaveBeenCalled();
-    expect(logUsage).toHaveBeenCalled();
+    expect(logUsage).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: 'groq', cached: false })
+    );
   });
 
   it('returns cached response on cache hit', async () => {
@@ -109,5 +122,8 @@ describe('POST /v1/chat/completions', () => {
     expect(res.body.choices[0].message.content).toBe('cached answer');
     expect(res.headers['x-gateway-cache']).toBe('HIT');
     expect(chatWithFallback).not.toHaveBeenCalled();
+    expect(logUsage).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: 'cache', cached: true })
+    );
   });
 });

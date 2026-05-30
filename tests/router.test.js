@@ -24,4 +24,26 @@ describe('smart router', () => {
     const messages = [{ role: 'user', content: 'hello' }];
     expect(selectProviderChain(apiKey, messages)).toEqual(['groq', 'ollama']);
   });
+
+  it('maps gateway default model to provider-specific models', () => {
+    const { selectModel } = require('../src/services/router');
+    expect(selectModel('llama3', 'groq')).toBe('llama-3.1-8b-instant');
+    expect(selectModel('llama3', 'ollama')).toBe('llama3');
+    expect(selectModel(undefined, 'groq')).toBe('llama-3.1-8b-instant');
+  });
+
+  it('prefers openai for complex prompts when configured', () => {
+    const config = require('../src/config');
+    const prev = config.openai.apiKey;
+    config.openai.apiKey = 'sk-test';
+    const messages = [
+      { role: 'user', content: '```python\ndef integrate(x): pass\n```' },
+    ];
+    expect(selectProviderChain(apiKey, messages)).toEqual([
+      'openai',
+      'groq',
+      'ollama',
+    ]);
+    config.openai.apiKey = prev;
+  });
 });

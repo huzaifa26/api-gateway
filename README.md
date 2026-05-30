@@ -11,7 +11,7 @@ OpenAI-compatible LLM gateway with multi-provider routing, semantic caching, rat
 | Week 1 | OpenAI-compatible proxy, streaming, health check |
 | Week 2 | API keys (hashed), Bearer auth, Redis sliding-window rate limit |
 | Week 3 | Semantic cache with `@xenova/transformers` + pgvector |
-| Week 4 | Groq provider, fallback chain `groq → ollama` |
+| Week 4 | Groq provider, fallback chain `groq → ollama` (+ optional OpenAI/Anthropic) |
 | Week 5–6 | Docker Compose, Kubernetes manifests + HPA |
 | Week 7–8 | GitHub Actions CI/CD, Prometheus metrics, OpenTelemetry |
 | Week 9 | Smart routing by complexity, monthly budget caps |
@@ -138,11 +138,19 @@ kubectl get pods
 k6 run -e BASE_URL=http://localhost:3000 -e API_KEY=$API_KEY tests/load/chat.js
 ```
 
+## Optional: Presidio PII analyzer
+
+```bash
+npm run compose:presidio
+# Set PRESIDIO_URL=http://localhost:5002 in .env
+```
+
 ## Tests
 
 ```bash
 npm test
 npm run lint
+npm run verify
 ```
 
 ## Environment variables
@@ -155,7 +163,7 @@ See [.env.example](.env.example).
 src/
   routes/       proxy, keys, analytics, health
   services/     router, cache, rateLimiter, guard, fallback, usage, embedder
-  providers/    ollama, groq
+  providers/    ollama, groq, openai, anthropic
   middleware/   auth, metrics, telemetry
   db/           Prisma + Redis clients
 infra/          Docker, K8s, Terraform stub

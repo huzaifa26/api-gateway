@@ -67,7 +67,11 @@ router.post('/chat/completions', async (req, res, next) => {
     const chain = selectProviderChain(req.apiKey, messages);
     const result = await chatWithFallback(body, res, chain);
 
-    if (result?.stream || res.headersSent) {
+    if (result?.stream) {
+      return;
+    }
+
+    if (!result?.provider) {
       return;
     }
 

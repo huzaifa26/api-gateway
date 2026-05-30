@@ -37,6 +37,13 @@ services:
       postgres:
         condition: service_healthy
 
+  presidio-analyzer:
+    image: mcr.microsoft.com/presidio-analyzer:latest
+    ports:
+      - '5002:3000'
+    profiles:
+      - presidio
+
   gateway:
     build:
       context: ..
@@ -51,6 +58,9 @@ services:
       OLLAMA_BASE_URL: http://host.docker.internal:11434
       OLLAMA_MODEL: llama3
       GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      PRESIDIO_URL: ${PRESIDIO_URL:-}
       ADMIN_API_KEY: ${ADMIN_API_KEY:-dev-admin-key}
       SKIP_EMBEDDER: ${SKIP_EMBEDDER:-false}
     extra_hosts:

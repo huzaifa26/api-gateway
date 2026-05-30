@@ -30,18 +30,37 @@ function selectProviderChain(apiKey, messages) {
     return ['ollama'];
   }
 
+  const chain = ['groq', 'ollama'];
+
   if (isComplexPrompt(messages)) {
-    return ['groq', 'ollama'];
+    if (config.openai?.apiKey) {
+      return ['openai', ...chain];
+    }
+    if (config.anthropic?.apiKey) {
+      return ['anthropic', ...chain];
+    }
   }
 
-  return ['groq', 'ollama'];
+  return chain;
 }
 
-function selectModel(messages, provider) {
-  if (provider === 'groq') {
-    return config.groq.model;
+/**
+ * Maps the client-facing model (e.g. llama3) to each provider's real model name.
+ */
+function selectModel(requestedModel, provider) {
+  const byProvider = {
+    groq: config.groq.model,
+    ollama: config.ollama.model,
+    openai: config.openai.model,
+    anthropic: config.anthropic.model,
+  };
+
+  const gatewayDefault = config.ollama.model;
+  if (!requestedModel || requestedModel === gatewayDefault) {
+    return byProvider[provider] || requestedModel || gatewayDefault;
   }
-  return config.ollama.model;
+
+  return requestedModel;
 }
 
 module.exports = {

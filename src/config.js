@@ -18,6 +18,16 @@ const config = {
     baseUrl: process.env.GROQ_BASE_URL || 'https://api.groq.com/openai/v1',
     model: process.env.GROQ_MODEL || 'llama-3.1-8b-instant',
   },
+  openai: {
+    apiKey: process.env.OPENAI_API_KEY || '',
+    baseUrl: process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1',
+    model: process.env.OPENAI_MODEL || 'gpt-4o-mini',
+  },
+  anthropic: {
+    apiKey: process.env.ANTHROPIC_API_KEY || '',
+    baseUrl: process.env.ANTHROPIC_BASE_URL || 'https://api.anthropic.com/v1',
+    model: process.env.ANTHROPIC_MODEL || 'claude-3-5-haiku-20241022',
+  },
   pricing: {
     groq: { input: 0.00000005, output: 0.00000008 },
     ollama: { input: 0, output: 0 },

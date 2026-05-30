@@ -33,6 +33,16 @@ async function chatCompletions(body, res) {
     validateStatus: () => true,
   });
 
+  if (response.status >= 400) {
+    response.data?.destroy?.();
+    const data = stream ? null : response.data;
+    const err = new Error(
+      data?.error?.message || `Groq request failed (${response.status})`
+    );
+    err.status = response.status;
+    throw err;
+  }
+
   if (stream) {
     res.status(response.status);
     res.setHeader('Content-Type', 'text/event-stream');

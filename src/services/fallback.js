@@ -1,6 +1,6 @@
-const groq = require('../providers/groq');
-const ollama = require('../providers/ollama');
+const { getProvider } = require('../providers');
 const metrics = require('../middleware/metrics');
+const { selectModel } = require('./router');
 
 const DEFAULT_CHAIN = ['groq', 'ollama'];
 
@@ -8,8 +8,8 @@ async function chatWithFallback(body, res, chain = DEFAULT_CHAIN) {
   const errors = [];
 
   for (const name of chain) {
-    const provider = name === 'groq' ? groq : name === 'ollama' ? ollama : null;
-    if (!provider) continue;
+    const provider = getProvider(name);
+    if (!provider?.chatCompletions) continue;
 
     try {
       const available = await provider.isAvailable();
@@ -18,7 +18,11 @@ async function chatWithFallback(body, res, chain = DEFAULT_CHAIN) {
         continue;
       }
 
-      const result = await provider.chatCompletions(body, res);
+      const providerBody = {
+        ...body,
+        model: selectModel(body.model, name),
+      };
+      const result = await provider.chatCompletions(providerBody, res);
       metrics.recordProviderRequest(name, 'success');
       return { ...result, provider: name };
     } catch (err) {
